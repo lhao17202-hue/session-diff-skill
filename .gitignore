@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Session Diff output (project-level audit data)
+.session-diff/
+
+# Test artifacts
+test-init/
+workspace/
