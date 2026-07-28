@@ -34,6 +34,10 @@ Also check for untracked files that were created during the session:
 git ls-files --others --exclude-standard
 ```
 
+If the user gives a baseline branch, commit, or tag, pass it through as
+`--since <git-ref>` so the report describes changes since that baseline rather
+than only the unstaged/uncommitted diff against `HEAD`.
+
 ### Step 2: Summarize the session from context
 
 Based on the conversation that just happened, summarize:
@@ -57,7 +61,8 @@ python <skill-path>/scripts/session_diff.py \
   --decisions "<decision1=rationale>|<decision2=rationale>" \
   --errors "<error1=category:resolution>|<error2=category:resolution>" \
   --pending "<task1=reason>|<task2=reason>" \
-  --tags "<tag1>,<tag2>"
+  --tags "<tag1>,<tag2>" \
+  --since "<git-ref>"
 ```
 
 The script will:

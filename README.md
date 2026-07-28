@@ -54,6 +54,9 @@ python scripts/session_diff.py --project-dir ~/my-project \
   --tags "auth,backend,bugfix"
 ```
 
+Use `--since <git-ref>` when you want the report to cover changes since a
+specific baseline, such as the branch point or the previous handoff commit.
+
 ## Output Example
 
 ```markdown

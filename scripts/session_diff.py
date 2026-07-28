@@ -45,18 +45,23 @@ def run_git(project_dir: Path, args: list[str]) -> str:
         return ""
 
 
-def get_diff_stat(project_dir: Path) -> str:
+def get_diff_base(since_ref: str | None = None) -> str:
+    """Return the git revision used as the diff base."""
+    return since_ref or "HEAD"
+
+
+def get_diff_stat(project_dir: Path, since_ref: str | None = None) -> str:
     """Get git diff --stat output."""
-    return run_git(project_dir, ["diff", "--stat", "HEAD"])
+    return run_git(project_dir, ["diff", "--stat", get_diff_base(since_ref)])
 
 
-def get_diff_name_status(project_dir: Path) -> list[dict]:
+def get_diff_name_status(project_dir: Path, since_ref: str | None = None) -> list[dict]:
     """Get per-file change summary as a list of {file, status} dicts.
 
     Status codes: A=added, M=modified, D=deleted, R=renamed, ??=untracked
     """
     # Tracked changes
-    output = run_git(project_dir, ["diff", "--name-status", "HEAD"])
+    output = run_git(project_dir, ["diff", "--name-status", get_diff_base(since_ref)])
     files = []
     if output:
         for line in output.split("\n"):
@@ -87,12 +92,15 @@ def get_diff_name_status(project_dir: Path) -> list[dict]:
     return files
 
 
-def get_diff_numstat(project_dir: Path) -> dict[str, tuple[int, int]]:
+def get_diff_numstat(
+    project_dir: Path,
+    since_ref: str | None = None,
+) -> dict[str, tuple[int, int]]:
     """Get per-file additions/deletions via git diff --numstat.
 
     Returns dict mapping filename to (additions, deletions) tuple.
     """
-    output = run_git(project_dir, ["diff", "--numstat", "HEAD"])
+    output = run_git(project_dir, ["diff", "--numstat", get_diff_base(since_ref)])
     result = {}
     if output:
         for line in output.split("\n"):
@@ -197,13 +205,14 @@ def generate_report(
     tags: list[str],
     duration: float = 0.0,
     session_id: str | None = None,
+    since_ref: str | None = None,
 ) -> str:
     """Generate a complete session audit report in Markdown."""
 
     # Capture git data
-    diff_stat = get_diff_stat(project_dir)
-    files_changed = get_diff_name_status(project_dir)
-    numstat = get_diff_numstat(project_dir)
+    diff_stat = get_diff_stat(project_dir, since_ref)
+    files_changed = get_diff_name_status(project_dir, since_ref)
+    numstat = get_diff_numstat(project_dir, since_ref)
 
     timestamp = datetime.now()
     ts_str = timestamp.strftime("%Y%m%d_%H%M%S")
@@ -381,6 +390,7 @@ def main():
         tags=parse_list(args.tags),
         duration=args.duration,
         session_id=args.session_id,
+        since_ref=args.since,
     )
     return 0
 
